@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riwayat Alat - SIM-ALKES RSUD Sekayu</title>
+<style>
+body{margin:0;background:#f0f7f4;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111827;font-size:15px}
+.w{max-width:760px;margin:0 auto;padding:14px 12px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px;margin-bottom:12px}
+.top{border-top:4px solid #047857}
+.k{font-size:12px;color:#047857;font-weight:700;letter-spacing:.5px}
+h2{margin:6px 0 2px;font-size:22px}
+h4{margin:14px 0 4px}
+.row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #f3f4f6}
+.row .l{width:125px;color:#6b7280;flex:none}
+.it{padding:7px 0;border-bottom:1px solid #f3f4f6}
+.it .d{font-size:12px;color:#6b7280}
+.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;margin:2px 2px 2px 0}
+.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.bad{background:#fee2e2;color:#991b1b}.off{background:#e5e7eb;color:#374151}
+.none{color:#9ca3af}
+.btn{display:block;text-align:center;padding:11px;border-radius:9px;text-decoration:none;font-weight:600;margin-top:10px}
+.r{background:#dc2626;color:#fff}.x{background:#e5e7eb;color:#111827}
+.c{text-align:center;color:#6b7280}
+.f{font-size:12px;color:#9ca3af;text-align:center;margin-top:6px}
+</style></head>
+<body><div class="w" id="app" style="padding:14px 12px"><div class="card c">Memuat data alat...</div></div>
+<script>
+var EXEC="https://script.google.com/macros/s/AKfycbw9vDHRmBgUxg178H5LYPULHSAGyOyy91JfYkV4eOnRrYNeNaOQJYppfrcU7e6z0CQ_/exec";
+var ID=new URLSearchParams(location.search).get("alat")||"";
+function esc(s){return String(s==null?"":s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");}
+function tg(v){v=String(v||"");return v.length>=10&&v.charAt(4)=="-"?v.substr(8,2)+"-"+v.substr(5,2)+"-"+v.substr(0,4):v;}
+function bdg(l,t){return '<span class="b '+l+'">'+esc(t)+"</span>";}
+function row(l,v){return '<div class="row"><div class="l">'+l+"</div><div>"+v+"</div></div>";}
+function list(R,emp){if(!R.length)return '<div class="none">'+emp+"</div>";return R.map(function(r){return '<div class="it"><div class="d">'+r[0]+"</div><div>"+r[1]+"</div></div>";}).join("");}
+function link(){return EXEC+"?alat="+encodeURIComponent(ID);}
+function err(m){document.getElementById("app").innerHTML='<div class="card"><h3>Data alat tidak dapat ditampilkan</h3><p class="none">'+esc(m)+'</p><a class="btn x" href="'+link()+'">Buka SIM-ALKES</a></div>';}
+function render(a){
+ var sisa=null;if(a.kalibrasi&&a.kalibrasi.berlaku){var t=new Date();t.setHours(0,0,0,0);sisa=Math.round((new Date(a.kalibrasi.berlaku+"T00:00:00")-t)/864e5);}
+ var lf=a.sisaLife==null?"-":a.sisaLife>2?bdg("ok","Layak · sisa "+a.sisaLife+" th"):a.sisaLife>0?bdg("warn","Wajib evaluasi · sisa "+a.sisaLife+" th"):bdg("bad","Melewati life time");
+ var kal=a.kalibrasi?tg(a.kalibrasi.tanggal)+(a.kalibrasi.berlaku?" · berlaku s/d <b>"+tg(a.kalibrasi.berlaku)+"</b> "+(sisa<0?bdg("bad","sudah habis"):sisa<=30?bdg("warn","habis "+sisa+" hari lagi"):bdg("ok","berlaku")):""):'<span class="none">Belum ada data</span>';
+ var h='<div class="card top"><div class="k">SIM-ALKES RSUD SEKAYU · RIWAYAT ALAT</div><h2>'+esc(a.nama)+"</h2><div>"+esc(a.merk||"-")+" "+esc(a.type||"")+" · No. Seri <b>"+esc(a.noSeri||"-")+"</b></div>";
+ h+='<div style="margin:10px 0">📍 <b>'+esc(a.lokasi||"-")+"</b> "+bdg(a.status=="Aktif"?"ok":"bad",a.status||"-")+" "+bdg(a.kondisi.l,a.kondisi.k)+(a.pinjam?" "+bdg("warn","Dipinjam → "+a.pinjam.ruang+" s/d "+tg(a.pinjam.sampai)):"")+"</div>";
+ h+=row("Tahun pembelian",esc(a.tahun||"-"))+row("Life time",(a.umur?esc(a.umur)+" tahun · ":"")+lf)+row("Kalibrasi",kal);
+ h+='<a class="btn x" href="'+link()+'">🔐 Login untuk detail lengkap &amp; lapor kerusakan</a></div>';
+ h+='<div class="card"><h4 style="margin-top:0">Riwayat Kerusakan</h4>'+list(a.kerusakan.map(function(r){return [esc(tg(r.tanggal)),esc(r.deskripsi)+" "+bdg(r.status=="Selesai"?"ok":r.status=="Diproses"?"warn":"bad",r.status||"Baru")];}),"Belum ada laporan kerusakan.");
+ h+="<h4>Riwayat Perbaikan</h4>"+list(a.perbaikan.map(function(r){return [esc(tg(r.tanggal)),esc(r.tindakan)+" "+bdg(String(r.status||"").toLowerCase().indexOf("selesai")>=0?"ok":"warn",r.status||"-")];}),"Belum ada perbaikan.");
+ h+="<h4>Pemeliharaan (5 terakhir)</h4>"+list(a.pemeliharaan.map(function(r){return [esc(tg(r.tanggal)),"<b>"+esc(r.jenis||"-")+"</b> · "+esc(r.hasil||"-")];}),"Belum ada pemeliharaan.")+"</div>";
+ document.getElementById("app").innerHTML=h;document.title=a.nama+" - Riwayat Alat";
+}
+if(!ID)err("Kode alat tidak ada. Scan ulang QR code pada alat.");
+else fetch(EXEC+"?api=alat&id="+encodeURIComponent(ID)).then(function(r){return r.json();}).then(function(j){if(j&&j.ok&&j.html){var w=document.getElementById("app");w.innerHTML=j.html;var b=document.getElementById("pubLoginBtn");if(b)b.href=link();document.title=(j.nama||"Alat")+" - Riwayat Alat";}else if(j&&j.ok)render(j.data);else err(j&&j.error||"Data tidak ditemukan.");}).catch(function(){err("Tidak dapat memuat data. Periksa koneksi internet lalu coba lagi.");});
+</script></body></html>
